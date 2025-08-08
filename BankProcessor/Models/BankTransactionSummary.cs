@@ -7,16 +7,27 @@ using System.Transactions;
 
 namespace BankProcessor.Models
 {
-	internal class BankTransactionSummary
+	public class BankTransactionSummary
 	{
 		public int DepositCount { get; private set; }
-		public decimal DepositTotal { get; private set; }
+		public Decimal DepositTotal { get; private set; }
 		public int WithdrawalCount { get; private set; }
-		public decimal WithdrawalTotal { get; private set; }
+		public Decimal WithdrawalTotal { get; private set; }
 
 		public void Add(Transaction transaction)
 		{
-			//Agregar transacción para el reporte
+			//Validar tipo de transacción
+			if (transaction.TransactionType == "Deposit")
+			{
+				DepositCount = DepositCount + 1;
+				DepositTotal = transaction.Amount;
+			}
+			else
+			{
+				WithdrawalCount = WithdrawalCount + 1;
+				WithdrawalTotal = transaction.Amount;
+			}
 		}
 	}
+
 }

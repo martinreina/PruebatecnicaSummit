@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace BankProcessor.Models
 {
-	internal class Transaction
+	public class Transaction
 	{
-		public string BankCode { get; set; } = string.Empty;
-		public string Account { get; set; } = string.Empty;
-		public decimal Amount { get; set; }
+		public String BankCode { get; set; } = String.Empty;
+		public String Account { get; set; } = String.Empty;
+		public Decimal Amount { get; set; }
 		//TO-DO: Cambiar a enumeración el tipo de transacción
-		public string TransactionType { get; set; } = string.Empty;
+		public String TransactionType { get; set; } = String.Empty;
 		public DateTime Timestamp { get; set; }
 	}
 }
