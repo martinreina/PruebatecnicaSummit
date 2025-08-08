@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "BankProcessor": {
+      "commandName": "Project",
+      "commandLineArgs": "C:\\Proyectos\\Otros\\TestSummitCreator\\Files"
+    }
+  }
+}

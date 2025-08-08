@@ -8,27 +8,32 @@ using System.Threading.Tasks;
 
 namespace BankProcessor
 {
-	public class TransactionProcessor
-	{
-		public IDictionary<string, BankTransactionSummary> Process(IEnumerable<Transaction> transactions)
-		{
-			var summary = new Dictionary<string, BankTransactionSummary>();
+   public class TransactionProcessor
+   {
 
-			foreach (var transaction in transactions)
-			{
-				//Validar transacción, si no pasa validación no se agrega al reporte
-				//Se agrega al reporte de rechazos
+      /// <summary>
+      /// Agrega las transacciones al informe
+      /// </summary>
+      /// <param name="transactions">Listado de transacciones</param>
+      /// <returns>Insumo para el informe</returns>
+      public IDictionary<String, BankTransactionSummary> Process(IEnumerable<Transaction> transactions)
+      {
+         var summary = new Dictionary<String, BankTransactionSummary>();
 
-				if (!summary.TryGetValue(transaction.BankCode, out var bankSummary))
-				{
-					bankSummary = new BankTransactionSummary();
-					summary[transaction.BankCode] = bankSummary;
-				}
+         foreach (var transaction in transactions)
+         {
+            //Validar transacción, si no pasa validación no se agrega al reporte
+            //Se agrega al reporte de rechazos
+            BankTransactionSummary bankSummary;
+            if (!summary.TryGetValue(transaction.BankCode + "-" + transaction.State, out bankSummary))
+            {
+               bankSummary = new BankTransactionSummary();
+               summary[transaction.BankCode + "-" + transaction.State] = bankSummary;
+            }
+            bankSummary.Add(transaction);
+         }
 
-				bankSummary.Add(transaction);
-			}
-
-			return summary;
-		}
-	}
+         return summary;
+      }
+   }
 }
