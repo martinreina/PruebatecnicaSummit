@@ -1,18 +1,29 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace BankProcessor.Models
+﻿namespace BankProcessor.Models
 {
-	internal class Transaction
+	/// <summary>
+	/// Representa una transacción bancaria
+	/// </summary>
+	public class Transaction
 	{
-		public string BankCode { get; set; } = string.Empty;
-		public string Account { get; set; } = string.Empty;
-		public decimal Amount { get; set; }
-		//TO-DO: Cambiar a enumeración el tipo de transacción
-		public string TransactionType { get; set; } = string.Empty;
+		/// <summary>
+		/// Código del banco
+		/// </summary>
+		public String BankCode { get; set; } = string.Empty;
+		/// <summary>
+		/// Número de cuenta
+		/// </summary>
+		public String Account { get; set; } = string.Empty;
+		/// <summary>
+		/// Monto total
+		/// </summary>
+		public Decimal Amount { get; set; }
+		/// <summary>
+		/// Tipo de la transacción efectuada
+		/// </summary>
+		public TransactionType TransactionType { get; set; }
+		/// <summary>
+		/// Fecha en que se realizó la transacción
+		/// </summary>
 		public DateTime Timestamp { get; set; }
 	}
 }

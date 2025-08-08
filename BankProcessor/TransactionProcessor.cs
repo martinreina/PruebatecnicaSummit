@@ -1,34 +1,54 @@
-﻿using BankProcessor.Models;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Concurrent;
+using BankProcessor.Models;
 
 namespace BankProcessor
 {
+	/// <summary>
+	/// Procesa las transacciones
+	/// </summary>
 	public class TransactionProcessor
 	{
-		public IDictionary<string, BankTransactionSummary> Process(IEnumerable<Transaction> transactions)
-		{
-			var summary = new Dictionary<string, BankTransactionSummary>();
+		private readonly ITransactionValidator Validator;
 
-			foreach (var transaction in transactions)
+		/// <summary>
+		/// Constructor que recibe el validador como DI
+		/// </summary>
+		/// <param name="validator"></param>
+		public TransactionProcessor(ITransactionValidator validator)
+		{
+			this.Validator = validator;
+		}
+
+		/// <summary>
+		/// Recibe la lista de transacciones leídas y las valida
+		/// </summary>
+		/// <param name="transactions"></param>
+		/// <returns></returns>
+		public (IDictionary<String, BankTransactionSummary> summary, List<(Transaction, String)>)
+			Process(IEnumerable<Transaction> transactions)
+		{
+			ConcurrentDictionary<String, BankTransactionSummary> summary = new ConcurrentDictionary<String, BankTransactionSummary>();
+			ConcurrentBag<(Transaction, String)> rejected = new ConcurrentBag<(Transaction, String)>();
+
+			_ = Parallel.ForEach(transactions, transaction =>
 			{
 				//Validar transacción, si no pasa validación no se agrega al reporte
+				if (!this.Validator.IsValid(transaction, out String reason))
+				{
+					rejected.Add((transaction, reason));
+					return;
+				}
 				//Se agrega al reporte de rechazos
 
-				if (!summary.TryGetValue(transaction.BankCode, out var bankSummary))
+				BankTransactionSummary bankSummary = summary.GetOrAdd(transaction.BankCode, _ => new BankTransactionSummary());
+				lock (bankSummary) // evitar condiciones de carrera
 				{
-					bankSummary = new BankTransactionSummary();
-					summary[transaction.BankCode] = bankSummary;
+					bankSummary.Add(transaction);
 				}
 
-				bankSummary.Add(transaction);
-			}
+			});
 
-			return summary;
+			return (summary, rejected.ToList());
 		}
 	}
 }
